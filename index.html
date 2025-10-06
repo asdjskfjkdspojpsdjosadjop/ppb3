@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop</title>
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /*
+      Хелоуин (светлая тема):
+      - Фон: светлый градиент (orange/amber/yellow) + полупрозрачная паутина
+      - Акценты: pumpkin orange, violet, lime (неон для "галочки")
+      - Декор: 🦇, 🕸️, 🎃, 🍬 (aria-hidden)
+      - Текст НЕ менялся.
+    */
+    :root{
+      --pumpkin: #f97316;  /* orange-500 */
+      --pumpkin-600: #ea580c;
+      --violet:  #7c3aed;  /* violet-600 */
+      --slime:   #65a30d;  /* lime-600 */
+      --ink:     #0f172a;  /* slate-900 */
+      --cream:   #fff7ed;  /* orange-50 */
+    }
+    body {
+      max-width: 390px;
+      margin: auto;
+      padding-top: 4rem; /* Отступ под фиксированный хедер */
+    }
+
+    /* Паутина — тонкий SVG-оверлей поверх фона */
+    .web-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .25;
+      mix-blend-mode: multiply;
+    }
+
+    /* Лёгкая анимация "летучих мышей" (эмодзи) */
+    .bat {
+      position: fixed;
+      font-size: 18px;
+      opacity: .7;
+      pointer-events: none;
+      z-index: 10;
+      animation: bat-fly 10s linear infinite;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
+    }
+    .bat.b1 { top: 72px; left: -20px; animation-delay: 0s; }
+    .bat.b2 { top: 140px; left: -30px; animation-delay: 2s; }
+    .bat.b3 { top: 220px; left: -15px; animation-delay: 4s; }
+    @keyframes bat-fly {
+      0%   { transform: translateX(0) translateY(0) rotate(0deg); }
+      25%  { transform: translateX(140vw) translateY(-8px) rotate(5deg); }
+      50%  { transform: translateX(280vw) translateY(6px) rotate(-5deg); }
+      75%  { transform: translateX(420vw) translateY(-4px) rotate(3deg); }
+      100% { transform: translateX(560vw) translateY(0) rotate(0deg); }
+    }
+
+    /* Галочка: неоново-лаймовая под хелоуин */
+    .success-wrap {
+      width: 72px;
+      height: 72px;
+      display: inline-block;
+      filter: drop-shadow(0 8px 22px rgba(101,163,13,.35));
+      animation: pop .6s ease-out both;
+      color: var(--slime);
+    }
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      display: block;
+    }
+    .success-icon__ring {
+      stroke: currentColor;
+      opacity: .5;
+      stroke-width: 3;
+      fill: none;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: ring-draw .7s cubic-bezier(.33,.8,.33,1) forwards;
+    }
+    .success-icon__check {
+      stroke: currentColor;
+      stroke-width: 4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 70;
+      stroke-dashoffset: 70;
+      filter: drop-shadow(0 0 6px rgba(101,163,13,.7));
+      animation: check-draw .5s cubic-bezier(.65,.05,.36,1) .45s forwards;
+    }
+    @keyframes pop {
+      0%   { transform: scale(.92) rotate(-2deg); }
+      60%  { transform: scale(1.08) rotate(3deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    @keyframes ring-draw {
+      0%   { stroke-dashoffset: 220; opacity: .7; }
+      100% { stroke-dashoffset: 0;   opacity: .5; }
+    }
+    @keyframes check-draw {
+      0%   { stroke-dashoffset: 70; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    /* Конфетти-эмодзи в модалке */
+    .confetti {
+      position: absolute;
+      top: -10px; left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+      opacity: .9;
+    }
+    .confetti span {
+      animation: fall 1.6s ease-in forwards;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,.15));
+    }
+    .confetti span:nth-child(2){ animation-delay: .1s }
+    .confetti span:nth-child(3){ animation-delay: .2s }
+    .confetti span:nth-child(4){ animation-delay: .3s }
+    .confetti span:nth-child(5){ animation-delay: .4s }
+    @keyframes fall {
+      0%   { transform: translateY(0) rotate(0); opacity: 0; }
+      15%  { opacity: 1; }
+      100% { transform: translateY(120px) rotate(25deg); opacity: 0; }
+    }
+
+    /* Снижаем анимации при prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .bat, .confetti span, .success-wrap, .success-icon__ring, .success-icon__check {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans bg-gradient-to-b from-orange-50 via-amber-50 to-yellow-50 relative">
+  <!-- SVG-паутина поверх фона (очень светлая) -->
+  <svg class="web-overlay" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g fill="none" stroke="#f59e0b" stroke-opacity=".35" stroke-width="0.8">
+      <!-- простая "паутинка" -->
+      <circle cx="400" cy="400" r="360" />
+      <circle cx="400" cy="400" r="300" />
+      <circle cx="400" cy="400" r="240" />
+      <circle cx="400" cy="400" r="180" />
+      <circle cx="400" cy="400" r="120" />
+      <circle cx="400" cy="400" r="60" />
+      <path d="M400 40L400 760M40 400L760 400M120 120L680 680M120 680L680 120" />
+    </g>
+  </svg>
+
+  <!-- Летучие мыши-эмодзи (декор) -->
+  <div class="bat b1" aria-hidden="true">🦇</div>
+  <div class="bat b2" aria-hidden="true">🦇</div>
+  <div class="bat b3" aria-hidden="true">🦇</div>
+
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 flex items-center justify-between p-4 bg-white/80 backdrop-blur border-b border-amber-200 shadow-sm z-50">
+    <!-- «Паутина» вместо меню -->
+    <button id="burger" class="p-2 text-[color:var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-md" aria-label="Открыть меню">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+        <path d="M12 3v6M12 12v6M3 12h6M12 12h6M7 7l4 4M13 13l4 4M17 7l-4 4M11 13L7 17" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </button>
+
+    <!-- Заголовок (эмодзи как декор, текст не изменён) -->
+    <h1 class="text-xl font-bold text-[color:var(--ink)] flex items-center gap-1">
+      <span aria-hidden="true">🎃</span>
+      Phone Bundle
+      <span aria-hidden="true">🕸️</span>
+    </h1>
+
+    <!-- Сумка-пакет «trick-or-treat» -->
+    <button id="cart-btn" class="relative p-2 text-[color:var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-md" aria-label="Открыть корзину">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M6 8h12l-1 11H7L6 8z" stroke-width="2" stroke-linejoin="round"></path>
+        <path d="M9 8a3 3 0 0 1 6 0" stroke-width="2" stroke-linecap="round"></path>
+        <!-- Мини-пиктограммы тыквы (вырезанные глазки) -->
+        <path d="M10.2 13.2l1.3-1 1.3 1M10.1 15.8c1.3.7 2.4.7 3.7 0" stroke-width="1" stroke-linecap="round"></path>
+      </svg>
+      <span id="cart-count" class="absolute -top-1 -right-1 bg-black text-white rounded-full text-[10px] leading-none px-1.5 py-0.5">0</span>
+      <span class="sr-only">Количество товаров в корзине</span>
+    </button>
+  </header>
+
+  <!-- Main content -->
+  <main id="products-view" class="p-4 grid grid-cols-2 gap-4 relative z-10">
+    <!-- Карточки генерируются скриптом -->
+  </main>
+
+  <!-- Cart page -->
+  <section id="cart-view" class="hidden p-4 relative z-10">
+    <h2 class="text-2xl font-semibold text-[color:var(--pumpkin-600)] mb-4 flex items-center gap-2">
+      <span aria-hidden="true">🧪</span>
+      Cart
+      <span aria-hidden="true">🍬</span>
+    </h2>
+    <div id="cart-items" class="space-y-4"></div>
+    <button id="get-products"
+      class="group mt-6 w-full py-3 bg-[color:var(--pumpkin)] text-white rounded-lg text-lg shadow-md hover:bg-[color:var(--pumpkin-600)] focus-visible:ring-2 focus-visible:ring-amber-300 transition relative overflow-hidden">
+      <!-- светящийся ореол -->
+      <span class="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-gradient-to-r from-transparent via-white/10 to-transparent"></span>
+      Get Insights
+    </button>
+  </section>
+
+  <!-- Modal -->
+  <div id="modal" class="fixed inset-0 bg-black/40 flex items-center justify-center hidden" role="dialog" aria-modal="true">
+    <div class="relative bg-gradient-to-br from-orange-100 via-amber-100 to-violet-100 text-[color:var(--ink)] p-6 rounded-xl text-center space-y-4 shadow-2xl border border-white/70">
+      <!-- Конфетки сверху -->
+      <div class="confetti" aria-hidden="true">
+        <span>🍬</span><span>🕷️</span><span>🎃</span><span>🦇</span><span>🍭</span>
+      </div>
+      <div class="flex justify-center pt-4">
+        <!-- Неоновая галочка -->
+        <div class="success-wrap" aria-hidden="true">
+          <svg class="success-icon" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+            <circle class="success-icon__ring" cx="36" cy="36" r="30"></circle>
+            <path class="success-icon__check" d="M22 38 L32 48 L52 27"></path>
+          </svg>
+        </div>
+      </div>
+      <p class="text-lg font-semibold tracking-wide">
+        <!-- Текст сохранён -->
+        Get insights!
+      </p>
+      <!-- Без кнопки -->
+    </div>
+  </div>
+
+  <script>
+    // Изображения
+    const IMG1 = 'https://i.ibb.co/HLmXGLgp/2025-10-03-16-26-24.png';
+    const IMG2 = 'https://i.ibb.co/8n9gM1wp/2025-10-03-16-26-34.png';
+    const IMG3 = 'https://i.ibb.co/0RJcTgg0/2025-10-03-16-26-40.png';
+    const IMG4 = 'https://i.ibb.co/yBxhYyxH/2025-10-03-16-26-46.png';
+    const IMG5 = 'https://i.ibb.co/JFxm8ScW/2025-10-03-16-26-52.png';
+    const IMG6 = 'https://i.ibb.co/4RD5FvLy/2025-10-03-16-26-59.png';
+
+    // Товары
+    const products = [
+      { id: 1, name: 'iPhone 16 Pro Max', img: IMG1 },
+      { id: 2, name: 'iPhone 14',          img: IMG2 },
+      { id: 3, name: 'iPhone 15 Pro',      img: IMG3 },
+      { id: 4, name: 'iPhone 16',          img: IMG4 },
+      { id: 5, name: 'iPhone 16e',         img: IMG5 },
+      { id: 6, name: 'iPhone 16',          img: IMG6 },
+      { id: 7, name: 'iPhone 16 Pro Max',  img: IMG1 },
+      { id: 8, name: 'iPhone 13',          img: IMG2 },
+    ];
+    const cart = new Set();
+
+    const productsView = document.getElementById('products-view');
+    const cartView = document.getElementById('cart-view');
+    const cartCount = document.getElementById('cart-count');
+    const modal = document.getElementById('modal');
+
+    function renderProducts() {
+      productsView.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-xl shadow-md p-3 flex flex-col transition border border-transparent hover:border-amber-200 hover:shadow-lg';
+        card.id = `prod-${p.id}`;
+        card.innerHTML = `
+          <div class="relative">
+            <img src="${p.img}" alt="${p.name}" class="rounded-lg mb-2 object-cover h-40 w-full" />
+            <span class="absolute top-2 left-2 text-xl" aria-hidden="true">🎃</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <h3 class="font-medium text-base text-[color:var(--ink)] pr-2">${p.name}</h3>
+            <!-- Кнопка добавления с конфеткой -->
+            <button class="add-cart relative focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 text-[color:var(--violet)] hover:text-[color:var(--pumpkin-600)] rounded-md" aria-label="Добавить в корзину">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 relative z-[1]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+                <path d="M12 8v8M8 12h8" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+              <span class="absolute -top-2 -right-2 text-sm" aria-hidden="true">🍬</span>
+            </button>
+          </div>`;
+        const btn = card.querySelector('.add-cart');
+        btn.addEventListener('click', () => {
+          if (cart.has(p.id)) {
+            cart.delete(p.id);
+            card.classList.remove('border-4', 'border-amber-400');
+            card.classList.add('border-transparent');
+          } else {
+            cart.add(p.id);
+            card.classList.remove('border-transparent');
+            card.classList.add('border-4', 'border-amber-400');
+          }
+          cartCount.textContent = cart.size;
+        });
+        productsView.appendChild(card);
+      });
+    }
+
+    document.getElementById('cart-btn').addEventListener('click', () => {
+      productsView.classList.add('hidden');
+      cartView.classList.remove('hidden');
+      renderCart();
+    });
+
+    // Вернуться к товарам
+    document.getElementById('burger').addEventListener('click', () => {
+      cartView.classList.add('hidden');
+      productsView.classList.remove('hidden');
+    });
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      cart.forEach(id => {
+        const p = products.find(x => x.id === id);
+        const el = document.createElement('div');
+        el.className = 'flex items-center bg-white rounded-2xl shadow-md p-4 space-x-4';
+        el.innerHTML = `
+          <div class="relative">
+            <img src="${p.img}" alt="${p.name}" class="h-20 w-20 rounded-lg object-cover"/>
+            <span class="absolute -top-2 -left-2 text-sm" aria-hidden="true">🕸️</span>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-lg font-semibold text-[color:var(--ink)] mb-1">${p.name}</h3>
+          </div>`;
+        container.appendChild(el);
+      });
+      if (cart.size === 0) container.innerHTML = '<p class="text-slate-700">В корзине пока пусто</p>';
+    }
+
+    // Открыть модалку
+    document.getElementById('get-products').addEventListener('click', () => {
+      modal.classList.remove('hidden');
+    });
+
+    // Закрытие модалки кликом по фону
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+
+    // Закрытие модалки по Esc
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') modal.classList.add('hidden');
+    });
+
+    // Инициализация
+    renderProducts();
+  </script>
+</body>
+</html>
